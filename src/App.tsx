@@ -98,13 +98,13 @@ export default function App() {
         <div className="absolute bottom-[-10%] right-[-5%] w-[700px] h-[700px] bg-purple-300/30 rounded-full blur-[140px]" />
       </div>
 
-      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="relative z-10 w-full max-w-3xl">
         
-        {/* Left Side: Main Game Card (8 columns) */}
+        {/* Main Game Card */}
         <motion.div 
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="lg:col-span-7 bg-white/90 backdrop-blur-2xl border border-white rounded-[56px] shadow-2xl shadow-indigo-200/50 overflow-hidden flex flex-col"
+          className="bg-white/90 backdrop-blur-2xl border border-white rounded-[56px] shadow-2xl shadow-indigo-200/50 overflow-hidden flex flex-col"
         >
           <div className="h-3 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 w-full" />
           
@@ -209,94 +209,22 @@ export default function App() {
                 </AnimatePresence>
               </div>
             </div>
-          </div>
-        </motion.div>
 
-        {/* Right Side: History (5 columns) */}
-        <motion.div 
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="lg:col-span-5 flex flex-col gap-6"
-        >
-          <div className="flex items-center justify-between px-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-lg border border-white">
-                <History className="w-6 h-6 text-indigo-600" />
+            <div className="flex justify-between items-center px-4 pt-4">
+              <button 
+                onClick={startNewGame}
+                className="text-slate-400 hover:text-indigo-600 text-xs font-bold uppercase tracking-widest flex items-center gap-2 transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Restart Game
+              </button>
+              <div className="flex gap-2">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className={`w-2 h-2 rounded-full ${i === 1 ? 'bg-indigo-500' : 'bg-slate-200'}`} />
+                ))}
               </div>
-              <h2 className="text-2xl font-black tracking-tight text-slate-900">歷史紀錄</h2>
-            </div>
-            <div className="text-xs font-black uppercase tracking-widest text-slate-500 bg-white px-5 py-2.5 rounded-full border border-white shadow-md">
-              REV // {history.length}
-            </div>
-          </div>
-
-          <div className="flex-grow bg-white/50 backdrop-blur-xl border border-white rounded-[56px] shadow-2xl shadow-indigo-100/30 overflow-hidden flex flex-col min-h-[500px]">
-            <div className="flex-grow overflow-y-auto p-8 space-y-5 custom-scrollbar">
-              <AnimatePresence initial={false}>
-                {history.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-slate-400 space-y-6 py-24 opacity-40">
-                    <div className="w-24 h-24 rounded-[40px] border-4 border-dashed border-slate-200 flex items-center justify-center">
-                      <History className="w-10 h-10" />
-                    </div>
-                    <p className="text-sm font-black uppercase tracking-[0.3em]">等待第一筆資料</p>
-                  </div>
-                ) : (
-                  history.map((record, index) => (
-                    <motion.div
-                      key={`${record.value}-${history.length - index}`}
-                      initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      className={`flex items-center justify-between p-6 rounded-[36px] border transition-all ${
-                        record.hint === 'correct' 
-                          ? 'bg-slate-900 text-white border-transparent shadow-2xl scale-[1.05] ring-8 ring-indigo-500/10' 
-                          : 'bg-white border-slate-100 hover:border-indigo-200 text-slate-800 shadow-lg'
-                      }`}
-                    >
-                      <div className="flex items-center gap-6">
-                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-2xl ${
-                          record.hint === 'correct' ? 'bg-indigo-500' : 'bg-slate-100'
-                        }`}>
-                          {record.value}
-                        </div>
-                        <div>
-                          <div className={`text-[10px] font-black uppercase tracking-widest mb-1 ${record.hint === 'correct' ? 'opacity-50' : 'text-slate-400'}`}>
-                            TRY #{history.length - index}
-                          </div>
-                          <div className="font-black text-lg">
-                            {record.hint === 'correct' ? '猜測成功' : '不正確'}
-                          </div>
-                        </div>
-                      </div>
-                      <div className={`flex items-center gap-2 text-[12px] font-black uppercase tracking-[0.2em] px-4 py-2 rounded-full ${
-                        record.hint === 'correct' 
-                          ? 'bg-indigo-500/30 text-indigo-200' 
-                          : record.hint === 'higher' || record.hint === 'lower' 
-                            ? 'bg-slate-100 text-slate-500'
-                            : 'bg-red-500/20 text-red-400'
-                      }`}>
-                        {record.hint === 'higher' && '太小 ↑'}
-                        {record.hint === 'lower' && '太大 ↓'}
-                        {record.hint === 'correct' && '命中目標'}
-                      </div>
-                    </motion.div>
-                  ))
-                )}
-              </AnimatePresence>
-            </div>
-            
-            {/* Bottom Stats Footer */}
-            <div className="p-8 bg-white/80 border-t border-white">
-              <div className="flex justify-between items-center">
-                <div className="space-y-1">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">最佳紀錄</div>
-                  <div className="text-xl font-black text-indigo-600">-- 次猜中</div>
-                </div>
-                <div className="w-[2px] h-8 bg-slate-100" />
-                <div className="space-y-1 text-right">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">目前得分</div>
-                  <div className="text-xl font-black text-slate-800">1,250</div>
-                </div>
+              <div className="text-slate-400 text-xs font-bold uppercase tracking-widest">
+                Round <span className="text-slate-800">#001</span>
               </div>
             </div>
           </div>
